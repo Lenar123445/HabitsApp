@@ -1,58 +1,49 @@
 export class HabitPresenter {
-        constructor(model, view) {
+    constructor(model, view) {
         this.model = model;
         this.view = view;
+        this.filter = 'all';
+        view.bindAdd(this.handleAdd);
+        view.bindDelete(this.handleDelete);
+        view.bindEdit(this.handleEdit);
+        view.bindFilter(this.handleFilter);
+        view.bindToggleStatus(this.handleToggleStatus);
+        this.render();
+    }
 
-        this.view.bindAdd(this.handleAdd);
-        this.view.bindDelete(this.handleDelete);
-        this.view.bindEdit(this.handleEdit);
-        this.view.bindFilter(this.handleFilter);
-        this.view.bindToggleStatus(this.handleToggleStatus);
-
-        this.view.renderHabits(this.model.getHabits());
+    render() {
+        this.view.renderHabits(this.model.getHabits(this.filter));
     }
 
     handleToggleStatus = (id) => {
-        const habit = this.model.habits.find(h => h.id === id);
-        if (habit) {
-            const updatedHabit = {
-                ...habit,
-                status: habit.status === "active" ? "completed" : "active"
-            };
-            this.model.updateHabit(updatedHabit);
-            const currentFilter = this.view.filterSelect.value;
-            this.view.renderHabits(this.model.getHabits(currentFilter));
-        }
+        const habit = this.model.getHabits().find(item => item.id === id);
+        if (!habit) return;
+        this.model.updateHabit({
+            ...habit,
+            status: habit.status === 'active' ? 'completed' : 'active'
+        });
+        this.render();
     };
-
 
     handleAdd = (habit) => {
         this.model.addHabit(habit);
-        this.view.renderHabits(this.model.getHabits());
+        this.render();
     };
 
     handleDelete = (id) => {
         this.model.deleteHabit(id);
-        this.view.renderHabits(this.model.getHabits());
+        this.render();
     };
 
-    handleEdit = (updatedData) => {
-    const existingHabit = this.model.habits.find(h => h.id === updatedData.id);
-    if (existingHabit) {
-        const updatedHabit = {
-            ...existingHabit,
-            name: updatedData.name,
-            description: updatedData.description
-        };
-        this.model.updateHabit(updatedHabit);
-        const currentFilter = this.view.filterSelect.value;
-        this.view.renderHabits(this.model.getHabits(currentFilter));
-    }
-};
-
+    handleEdit = ({id, name, description}) => {
+        const habit = this.model.getHabits().find(item => item.id === id);
+        if (!habit) return;
+        this.model.updateHabit({...habit, name, description});
+        this.render();
+    };
 
     handleFilter = (status) => {
-        const filtered = this.model.getHabits(status);
-        this.view.renderHabits(filtered);
+        this.filter = status;
+        this.render();
     };
 }

@@ -14,7 +14,7 @@ export class HabitView {
         this.statusInput.value = "active";
     }
 
-        renderHabits(habits) {
+    renderHabits(habits) {
         this.habitList.innerHTML = "";
 
         habits.forEach(habit => {
@@ -22,14 +22,16 @@ export class HabitView {
             habitItem.className = "habit-item";
 
             habitItem.innerHTML = `
-                <div class="title">${habit.name}</div>
-                <div class="description">${habit.description}</div>
+                <div class="title"></div>
+                <div class="description"></div>
                 <div class="status">Статус: ${habit.status === "completed" ? "Выполнена" : "Активна"}</div>
                 <button data-id="${habit.id}" class="toggle-status-btn">Изменить статус</button>
                 <button data-id="${habit.id}" class="edit-btn">Редактировать</button>
                 <button data-id="${habit.id}" class="delete-btn">Удалить</button>
             `;
 
+            habitItem.querySelector(".title").textContent = habit.name;
+            habitItem.querySelector(".description").textContent = habit.description;
             this.habitList.appendChild(habitItem);
         });
     }
